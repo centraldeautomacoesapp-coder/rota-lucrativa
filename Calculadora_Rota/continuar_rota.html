@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rota Lucrativa - Continuar Rota</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes piscarLuz {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.015); }
+        }
+        body > div:first-of-type {
+            animation: fadeInSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animar-piscar {
+            animation: piscarLuz 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-between p-3 font-sans selection:bg-blue-600 selection:text-white">
+
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-5 border border-slate-200 flex flex-col gap-4 relative overflow-hidden">
+        
+        <!-- Cabeçalho com Logo e Arroba -->
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <button onclick="window.location.href='painel.html'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm cursor-pointer">
+                ⬅️ Voltar
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="text-right">
+                    <span class="text-xs font-black text-blue-950 block tracking-wider uppercase leading-none">EXTENSÃO DE ROTA</span>
+                    <span class="text-[9px] text-emerald-700 font-extrabold block">@custo.por.km</span>
+                </div>
+                <div class="w-8 h-8 rounded-full border border-blue-900/20 overflow-hidden flex items-center justify-center bg-blue-50">
+                    <img src="assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='logo.jpg'">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex flex-col gap-1 shadow-sm">
+            <span class="text-[10px] font-black uppercase tracking-widest text-amber-900">🚀 Adicionar Mais Clientes e Km</span>
+            <p class="text-xs text-amber-800 leading-relaxed">Sua rota foi concluída, mas você vai estender o dia? Informe os Km extras e cole o novo link do Maps para puxar os novos clientes:</p>
+        </div>
+
+        <!-- Formulário de Extensão -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
+            <div>
+                <label class="text-xs text-slate-700 font-bold block mb-1">Km Adicionais (Maps)</label>
+                <input type="number" id="kmExtra" step="0.1" placeholder="Ex: 15" class="w-full bg-white border-2 border-amber-300 rounded-xl p-3 text-sm font-black text-slate-900 focus:outline-none focus:border-amber-600 shadow-sm">
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-700 font-bold block mb-1">Link do Novo Roteiro (Google Maps)</label>
+                <input type="text" id="linkMapsExtra" placeholder="Cole o link de rotas (/dir/) do Maps..." class="w-full bg-white border-2 border-amber-300 rounded-xl p-3 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600 shadow-sm">
+                <span class="text-[9px] text-amber-800 font-semibold mt-1 block">⚡ O sistema extrairá os novos clientes e atualizará o roteiro.</span>
+            </div>
+        </div>
+
+        <!-- Botão Confirmar Gamificado -->
+        <button onclick="adicionarKmExtra()" class="w-full bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-black p-3.5 rounded-2xl text-xs transition shadow-lg flex items-center justify-center gap-2 animar-piscar cursor-pointer">
+            <span>REGISTRAR EXTENSÃO E CONTINUAR 🚀</span>
+        </button>
+
+        <!-- AdSense Rodapé -->
+        <div class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-2 text-center mt-1">
+            <span class="text-[8px] text-slate-400 uppercase tracking-widest block">[ Espaço Patrocinado - Google AdSense ]</span>
+            <div class="h-5 flex items-center justify-center text-slate-500 text-[9px]">Banner Publicitário Responsivo</div>
+        </div>
+
+    </div>
+
+    <script>
+        function adicionarKmExtra() {
+            const extraKm = parseFloat(document.getElementById('kmExtra').value);
+            const linkMaps = document.getElementById('linkMapsExtra').value.trim();
+
+            if (isNaN(extraKm) || extraKm <= 0) {
+                alert("Digite a quantidade de quilômetros extras!");
+                return;
+            }
+
+            if (!linkMaps) {
+                alert("Cole o link do Google Maps com os novos clientes!");
+                return;
+            }
+
+            let novosClientes = [];
+            if (linkMaps.includes('/dir/')) {
+                try {
+                    const trechoRotas = linkMaps.split('/dir/')[1].split('/@')[0];
+                    novosClientes = trechoRotas.split('/').filter(p => p.trim() !== '').map(p => decodeURIComponent(p.replace(/\+/g, ' ')));
+                } catch(e) { novosClientes = []; }
+            }
+
+            if (novosClientes.length === 0) {
+                alert("Certifique-se de colar um link de rotas (/dir/) válido do Google Maps.");
+                return;
+            }
+
+            let estadoDia = JSON.parse(localStorage.getItem('rca_estado_dia'));
+            const config = JSON.parse(localStorage.getItem('rca_config'));
+
+            const consumoKmL = config.consumoKmL || 11;
+            const precoComb = config.precoCombustivel || 5.89;
+            const desgaste = config.tipoVeiculo === 'moto' ? 0.12 : 0.25;
+
+            const custoExtraCombustivel = (extraKm / consumoKmL) * precoComb;
+            const custoExtraManutencao = extraKm * desgaste;
+            const custoExtraTotal = custoExtraCombustivel + custoExtraManutencao;
+
+            estadoDia.kmTotal += extraKm;
+            estadoDia.custoTotal += custoExtraTotal;
+            estadoDia.custoCombustivel = (estadoDia.custoCombustivel || 0) + custoExtraCombustivel;
+            estadoDia.custoManutencao = (estadoDia.custoManutencao || 0) + custoExtraManutencao;
+            
+            if (!estadoDia.listaClientes) estadoDia.listaClientes = [];
+            novosClientes.forEach(cli => {
+                estadoDia.listaClientes.push(cli);
+            });
+
+            localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
+            window.location.href = "painel.html";
+        }
+    </script>
+</body>
+</html>
