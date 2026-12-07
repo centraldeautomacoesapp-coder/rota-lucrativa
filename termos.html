@@ -13,11 +13,17 @@
             <div>
                 <h1 class="text-lg font-black text-blue-950 uppercase">Termos de Uso</h1>
                 <span class="text-xs text-emerald-700 font-bold">@custo.por.km</span>
-            </div>
-            <button onclick="window.location.href='index.html'" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
-                ⬅️ Voltar ao App
-            </button>
-        </div>
+            <!-- Cabeçalho com o botão de voltar inteligente -->
+<div class="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div>
+        <h1 class="text-lg font-black text-blue-950 uppercase">Termos de Uso</h1>
+        <span class="text-xs text-emerald-700 font-bold">@custo.por.km</span>
+    </div>
+    <!-- Mudamos de window.location.href='index.html' para history.back() -->
+    <button onclick="history.back()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+        ⬅️ Voltar
+    </button>
+</div>
 
         <div class="flex flex-col gap-4 text-xs md:text-sm text-slate-600 leading-relaxed">
             <p>Bem-vindo ao <b>Rota Lucrativa</b> (@custo.por.km). Ao acessar ou utilizar nossa ferramenta de cálculo de rotas e custos operacionais, você concorda com os termos abaixo:</p>
