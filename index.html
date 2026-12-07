@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rota Lucrativa - Calculadora para Vendedores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(37, 99, 235, 0.8); }
+        }
+        body > div:first-of-type {
+            animation: fadeInSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .botao-gamificado {
+            animation: pulseGlow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-between p-3 font-sans selection:bg-blue-600 selection:text-white">
+
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-5 border border-slate-200 flex flex-col gap-4 relative overflow-hidden">
+        
+        <!-- Cabeçalho Profissional com Logo e Arroba -->
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+                <h1 class="text-base font-black text-blue-950 tracking-wider uppercase leading-none">ROTA LUCRATIVA</h1>
+                <span class="text-[10px] text-emerald-700 font-bold">@custo.por.km • Representantes & Vendas</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[9px] text-slate-400 font-extrabold">@custo.por.km</span>
+                <div class="w-9 h-9 rounded-full border border-blue-900/20 overflow-hidden flex items-center justify-center bg-blue-50 shadow-sm">
+                    <img src="assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='logo.jpg'">
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÕES DO VEÍCULO -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col gap-3">
+            <span class="text-[10px] font-black uppercase tracking-widest text-blue-900">⚙️ Veículo e Consumo Automático</span>
+            
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold block mb-1">Tipo de Veículo</label>
+                    <select id="tipoVeiculo" onchange="atualizarOpcoesMotor()" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 shadow-sm">
+                        <option value="carro">🚗 Carro</option>
+                        <option value="moto">🏍️ Moto</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold block mb-1">Preço do Litro</label>
+                    <input type="text" id="precoCombustivel" value="R$ 5,89" oninput="mascaraMoeda(this)" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 shadow-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] text-slate-500 font-bold block mb-1" id="labelMotorCilindrada">Motor / Categoria</label>
+                    <select id="subCategoriaVeiculo" onchange="calcularKmPorLitroAuto()" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600 shadow-sm">
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold block mb-1">Média Automática (Km/L)</label>
+                    <input type="number" id="consumoKmL" step="0.5" class="w-full bg-slate-200 border border-slate-300 rounded-xl p-2 text-xs font-bold text-slate-600 text-center cursor-not-allowed select-none" readonly title="Calculado automaticamente pelo sistema">
+                </div>
+            </div>
+        </div>
+
+        <!-- CAMPOS DA ROTA COMERCIAL -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-col gap-3">
+            <span class="text-[10px] font-black uppercase tracking-widest text-blue-900">💼 Meta, Km e Link do Roteiro</span>
+            
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="text-[10px] text-slate-600 font-bold block mb-1">Comissão (%)</label>
+                    <input type="number" id="percentualComissao" step="0.5" value="5" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-600 font-bold block mb-1">Meta Lucro</label>
+                    <input type="text" id="metaLucro" value="R$ 200,00" oninput="mascaraMoeda(this)" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-600 font-bold block mb-1">Km no Maps</label>
+                    <input type="number" id="kmRotaVendedor" step="0.1" placeholder="Ex: 49" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] text-slate-600 font-bold block mb-1">Link do Roteiro (Google Maps Pronto)</label>
+                <input type="text" id="linkMapsVendedor" placeholder="Cole o link de rotas do Google Maps aqui..." class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
+                <span class="text-[9px] text-amber-700 font-bold mt-0.5 block">⚡ Usa o Km informado + 20% retorno e extrai todos os clientes do link.</span>
+            </div>
+        </div>
+
+        <!-- BOTÃO DE AÇÃO GAMIFICADO COM EFEITO DE LUZ -->
+        <button onclick="iniciarCalculo()" id="btnCalcular" class="w-full bg-blue-900 hover:bg-blue-800 active:scale-[0.98] text-white font-black p-4 rounded-2xl text-sm transition shadow-lg flex items-center justify-center gap-2 botao-gamificado cursor-pointer">
+            <span>GERAR PAINEL DA ROTA</span>
+            <span class="text-lg animate-bounce">🚀</span>
+        </button>
+
+        <!-- AdSense Rodapé -->
+        <div class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-2 text-center">
+            <span class="text-[8px] text-slate-400 uppercase tracking-widest block">[ Espaço Patrocinado - Google AdSense ]</span>
+            <div class="h-5 flex items-center justify-center text-slate-500 text-[9px]">Banner Publicitário Responsivo</div>
+        </div>
+
+    </div>
+
+    <script>
+        const mediasVeiculos = {
+            carro: [
+                { nome: 'Carro 1.0', kmL: 12.5 },
+                { nome: 'Carro 1.4', kmL: 11.5 },
+                { nome: 'Carro 1.6', kmL: 10.5 },
+                { nome: 'Carro 1.8 / 2.0', kmL: 8.5 }
+            ],
+            moto: [
+                { nome: 'Moto 125cc', kmL: 38.0 },
+                { nome: 'Moto 150cc / 160cc', kmL: 32.0 },
+                { nome: 'Moto 250cc+', kmL: 24.0 }
+            ]
+        };
+
+        function formatarMoeda(valor) {
+            return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function mascaraMoeda(i) {
+            let v = i.value.replace(/\D/g, '');
+            if (v === '') { i.value = ''; return; }
+            v = (parseFloat(v) / 100).toFixed(2) + '';
+            v = v.replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+            i.value = 'R$ ' + v;
+        }
+
+        function limparMoeda(str) {
+            if (!str) return 0;
+            return parseFloat(String(str).replace('R$', '').replace(/\./g, '').replace(',', '.')) || 0;
+        }
+
+        window.onload = () => {
+            atualizarOpcoesMotor();
+            const configSalva = JSON.parse(localStorage.getItem('rca_config'));
+            if (configSalva) {
+                if (configSalva.tipoVeiculo) {
+                    document.getElementById('tipoVeiculo').value = configSalva.tipoVeiculo;
+                    atualizarOpcoesMotor();
+                }
+                if (configSalva.subCategoria !== undefined) document.getElementById('subCategoriaVeiculo').value = configSalva.subCategoria;
+                if (configSalva.precoCombustivel) document.getElementById('precoCombustivel').value = formatarMoeda(configSalva.precoCombustivel);
+                if (configSalva.percentualComissao) document.getElementById('percentualComissao').value = configSalva.percentualComissao;
+                if (configSalva.metaLucro) document.getElementById('metaLucro').value = formatarMoeda(configSalva.metaLucro);
+                calcularKmPorLitroAuto();
+            }
+        };
+
+        function atualizarOpcoesMotor() {
+            const tipo = document.getElementById('tipoVeiculo').value;
+            const selectSub = document.getElementById('subCategoriaVeiculo');
+            selectSub.innerHTML = '';
+            mediasVeiculos[tipo].forEach((item, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.text = item.nome;
+                selectSub.appendChild(opt);
+            });
+            calcularKmPorLitroAuto();
+        }
+
+        function calcularKmPorLitroAuto() {
+            const tipo = document.getElementById('tipoVeiculo').value;
+            const index = document.getElementById('subCategoriaVeiculo').value;
+            const mediaObj = mediasVeiculos[tipo][index];
+            document.getElementById('consumoKmL').value = mediaObj ? mediaObj.kmL : 11;
+        }
+
+        function iniciarCalculo() {
+            const tipoVeiculo = document.getElementById('tipoVeiculo').value;
+            const subCategoriaIndex = document.getElementById('subCategoriaVeiculo').value;
+            const precoCombustivel = limparMoeda(document.getElementById('precoCombustivel').value) || 5.89;
+            const consumoKmL = parseFloat(document.getElementById('consumoKmL').value) || 11;
+            const desgastePorKm = tipoVeiculo === 'moto' ? 0.12 : 0.25;
+
+            const percentualComissao = parseFloat(document.getElementById('percentualComissao').value) || 5;
+            const metaLucro = limparMoeda(document.getElementById('metaLucro').value) || 200;
+            const kmMaps = parseFloat(document.getElementById('kmRotaVendedor').value);
+            const linkMaps = document.getElementById('linkMapsVendedor').value.trim();
+
+            if (isNaN(kmMaps) || kmMaps <= 0 || !linkMaps) {
+                alert("Digite a quilometragem total e cole o link do roteiro do Google Maps!");
+                return;
+            }
+
+            let listaClientes = [];
+            if (linkMaps.includes('/dir/')) {
+                try {
+                    const trechoRotas = linkMaps.split('/dir/')[1].split('/@')[0];
+                    listaClientes = trechoRotas.split('/').filter(p => p.trim() !== '').map(p => decodeURIComponent(p.replace(/\+/g, ' ')));
+                } catch(e) { listaClientes = []; }
+            }
+
+            if (listaClientes.length === 0) {
+                alert("Certifique-se de colar o link de rotas (/dir/) completo do Google Maps.");
+                return;
+            }
+
+            const kmTotal = kmMaps * 1.20;
+            const custoCombustivel = (kmTotal / consumoKmL) * precoCombustivel;
+            const custoManutencao = kmTotal * desgastePorKm;
+            const custoTotal = custoCombustivel + custoManutencao;
+
+            const config = { tipoVeiculo, subCategoria: subCategoriaIndex, precoCombustivel, consumoKmL, percentualComissao, metaLucro };
+            const estadoDia = { ativo: true, kmTotal: Math.round(kmTotal * 10) / 10, custoCombustivel, custoManutencao, custoTotal, faturamentoAtual: 0, listaClientes, registrosVendas: {}, indiceAtual: 0 };
+
+            localStorage.setItem('rca_config', JSON.stringify(config));
+            localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
+            window.location.href = "painel.html";
+        }
+    </script>
+</body>
+</html>
