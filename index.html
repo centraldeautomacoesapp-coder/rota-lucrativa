@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rota Lucrativa - Calculadora para Vendedores</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
     <style>
         @keyframes fadeInSlide {
             from { opacity: 0; transform: translateY(10px); }
@@ -20,8 +22,6 @@
         .botao-gamificado {
             animation: pulseGlow 2.5s infinite;
         }
-        <link rel="manifest" href="manifest.json">
-        <meta name="theme-color" content="#0f172a">
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-between p-3 font-sans selection:bg-blue-600 selection:text-white">
@@ -93,9 +93,8 @@
             </div>
 
             <div>
-                <label class="text-[10px] text-slate-600 font-bold block mb-1">Link do Roteiro (Google Maps Pronto)</label>
-                <input type="text" id="linkMapsVendedor" placeholder="Cole o link de rotas do Google Maps aqui..." class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
-                <span class="text-[9px] text-amber-700 font-bold mt-0.5 block">⚡ Usa o Km informado + 20% retorno e extrai todos os clientes do link.</span>
+                <label class="text-[10px] text-slate-600 font-bold block mb-1">Link do Roteiro (Google Maps /dir/)</label>
+                <input type="text" id="linkMapsVendedor" placeholder="Cole o link completo do navegador (/dir/...)" class="w-full bg-white border-2 border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 shadow-sm">
             </div>
         </div>
 
@@ -105,12 +104,55 @@
             <span class="text-lg animate-bounce">🚀</span>
         </button>
 
+        <!-- 📱 CARD DE GUIA PARA INSTALAR COMO MINI APP -->
+        <div class="bg-gradient-to-br from-blue-900 to-slate-900 text-white p-3.5 rounded-2xl shadow-lg border border-blue-400/30 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-lg">📲</span>
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-emerald-400">Instalar na Tela Inicial</h2>
+                    <p class="text-[10px] text-slate-300">Acesse direto como um Aplicativo no celular!</p>
+                </div>
+            </div>
+            
+            <button onclick="mostrarInstrucoesInstalacao()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-3 rounded-xl text-xs transition shadow-md flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>📖 COMO SALVAR NO CELULAR (ANDROID / IPHONE)</span>
+            </button>
+        </div>
+
         <!-- AdSense Rodapé -->
         <div class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-2 text-center">
             <span class="text-[8px] text-slate-400 uppercase tracking-widest block">[ Espaço Patrocinado - Google AdSense ]</span>
-            <div class="h-5 flex items-center justify-center text-slate-500 text-[9px]">Banner Publicitário Responsivo</div>
+            <div class="h-4 flex items-center justify-center text-slate-500 text-[9px]">Banner Publicitário Responsivo</div>
         </div>
 
+    </div>
+
+    <!-- MODAL DE INSTRUÇÕES DE INSTALAÇÃO -->
+    <div id="modalInstalacao" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-4 relative">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-black text-blue-950 uppercase">💡 Atalho na Tela Inicial</h3>
+                <button onclick="fecharInstrucoes()" class="text-slate-400 hover:text-slate-700 text-base font-black px-2 cursor-pointer">✕</button>
+            </div>
+
+            <div class="flex flex-col gap-3 text-xs text-slate-600">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col gap-1">
+                    <span class="font-black text-blue-900 flex items-center gap-1">🤖 Se você usa Android (Chrome):</span>
+                    <p>1. Toque nos <b>três pontinhos (⋮)</b> no canto superior direito do navegador.</p>
+                    <p>2. Selecione <b>"Adicionar à tela inicial"</b> ou <b>"Instalar aplicativo"</b>.</p>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col gap-1">
+                    <span class="font-black text-blue-900 flex items-center gap-1">🍏 Se você usa iPhone (Safari):</span>
+                    <p>1. Toque no botão de <b>Compartilhar (quadrado com a seta para cima)</b> na barra inferior.</p>
+                    <p>2. Role para baixo e toque em <b>"Adicionar à Tela de Início"</b>.</p>
+                </div>
+            </div>
+
+            <button onclick="fecharInstrucoes()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-black py-3 rounded-xl text-xs transition shadow cursor-pointer">
+                ENTENDI, FECHAR
+            </button>
+        </div>
     </div>
 
     <script>
@@ -194,7 +236,7 @@
             const linkMaps = document.getElementById('linkMapsVendedor').value.trim();
 
             if (isNaN(kmMaps) || kmMaps <= 0 || !linkMaps) {
-                alert("Digite a quilometragem total e cole o link do roteiro do Google Maps!");
+                alert("Digite a quilometragem total e cole o link do roteiro do Google Maps (/dir/)!");
                 return;
             }
 
@@ -207,7 +249,7 @@
             }
 
             if (listaClientes.length === 0) {
-                alert("Certifique-se de colar o link de rotas (/dir/) completo do Google Maps.");
+                alert("Não foi possível extrair os clientes. Certifique-se de colar um link válido de rotas do Google Maps contendo /dir/.");
                 return;
             }
 
@@ -222,6 +264,13 @@
             localStorage.setItem('rca_config', JSON.stringify(config));
             localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
             window.location.href = "painel.html";
+        }
+
+        function mostrarInstrucoesInstalacao() {
+            document.getElementById('modalInstalacao').classList.remove('hidden');
+        }
+        function fecharInstrucoes() {
+            document.getElementById('modalInstalacao').classList.add('hidden');
         }
     </script>
 </body>
