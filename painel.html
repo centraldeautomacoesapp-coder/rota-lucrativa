@@ -5,17 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rota Lucrativa - Painel do Vendedor</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <meta name="theme-color" content="#0f172a">
-
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3Z25JB87EX"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5LQ88DFF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-3Z25JB87EX');
     </script>
-
     <style>
         @keyframes fadeInSlide {
             from { opacity: 0; transform: translateY(10px); }
@@ -55,7 +51,7 @@
                     <span class="text-[9px] text-emerald-700 font-extrabold block">@custo.por.km</span>
                 </div>
                 <div class="w-9 h-9 rounded-full border border-blue-900/20 overflow-hidden flex items-center justify-center bg-blue-50 shadow-sm">
-                    <img src="/assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='/logo.jpg'">
+                    <img src="assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='logo.jpg'">
                 </div>
             </div>
         </div>
@@ -176,27 +172,8 @@
     </div>
 
     <script>
-        const FATOR_VOLTA = 0.50;    // +50% para volta real e deslocamentos extras
-        const FATOR_DESGASTE = 0.25; // +25% sobre o combustível para desgaste do veículo
-
         function formatarMoeda(valor) {
             return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function calcularCustoRealRota(estadoDia, config) {
-            if (estadoDia && typeof estadoDia.custoTotal === 'number' && estadoDia.custoTotal > 0 && estadoDia.custoCalculadoInteligente) {
-                return estadoDia.custoTotal;
-            }
-            const kmBase = parseFloat(estadoDia?.kmMaps || estadoDia?.kmRota || estadoDia?.kmTotal || 0);
-            const precoLitro = parseFloat(estadoDia?.precoLitro || config?.precoLitro || 6.29);
-            const kmPorLitro = parseFloat(estadoDia?.kmPorLitro || config?.kmPorLitro || 11.5);
-
-            if (kmBase > 0 && kmPorLitro > 0) {
-                const kmComVolta = kmBase * (1 + FATOR_VOLTA);
-                const custoCombustivel = (kmComVolta / kmPorLitro) * precoLitro;
-                return custoCombustivel * (1 + FATOR_DESGASTE);
-            }
-            return parseFloat(estadoDia?.custoTotal) || 0;
         }
 
         function iniciarNovaRota() {
@@ -219,7 +196,7 @@
             }
 
             let estadoDia = JSON.parse(localStorage.getItem('rca_estado_dia'));
-            const config = JSON.parse(localStorage.getItem('rca_config')) || { metaLucro: 100, percentualComissao: 2 };
+            const config = JSON.parse(localStorage.getItem('rca_config')) || { metaLucroDiario: 200, percentualComissao: 5 };
 
             if (!estadoDia || !estadoDia.ativo) {
                 window.location.href = "/";
@@ -235,20 +212,18 @@
                     faturamentoTotal += parseFloat(item.valor) || 0;
                 });
                 estadoDia.faturamentoAtual = faturamentoTotal;
+                localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
             }
 
             const listaClientes = estadoDia.listaClientes || [];
-            const totalVisitas = Math.max(1, listaClientes.length > 1 ? listaClientes.length - 1 : (estadoDia.totalVisitas || 7));
+            const totalVisitas = Math.max(1, listaClientes.length > 1 ? listaClientes.length - 1 : (estadoDia.totalVisitas || 5));
             const indiceAtual = estadoDia.indiceAtual || 0;
             const visitasFeitas = Math.min(totalVisitas, Math.max(Object.keys(registros).length, indiceAtual));
             const visitasRestantes = Math.max(0, totalVisitas - visitasFeitas);
 
-            const custoTotal = calcularCustoRealRota(estadoDia, config);
-            estadoDia.custoTotal = custoTotal;
-            localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
-
-            const comissaoPerc = Math.max(0.1, parseFloat(config.percentualComissao) || 2);
-            const metaLucro = parseFloat(config.metaLucro ?? config.metaLucroDiario ?? 100);
+            const custoTotal = parseFloat(estadoDia.custoTotal) || 0;
+            const comissaoPerc = parseFloat(config.percentualComissao) || 5;
+            const metaLucro = parseFloat(config.metaLucro) || 200;
             
             const comissaoBruta = faturamentoTotal * (comissaoPerc / 100);
             const lucroLiquido = comissaoBruta - custoTotal;
@@ -276,8 +251,11 @@
             if (rotaConcluida) {
                 if (vitrineAtiva) {
                     const modalPopup = document.getElementById('modalPopupFimRota');
-                    if (modalPopup) modalPopup.classList.remove('hidden');
+                    if (modalPopup) {
+                        modalPopup.classList.remove('hidden');
+                    }
                 }
+
                 boxSimuladorIA.classList.add('hidden');
                 btnProximoCliente.classList.add('hidden');
                 grupoBotoesFim.classList.remove('hidden');
@@ -293,38 +271,39 @@
             const txtTitulo = document.getElementById('txtFaseTitulo');
             const textoSimuladorIA = document.getElementById('textoSimuladorIA');
 
+            let porcentagemVisual = 0;
             const faturamentoZeroTotal = custoTotal > 0 ? (custoTotal / (comissaoPerc / 100)) : 0;
-            const faltaCobrirFaturamento = Math.max(0, faturamentoZeroTotal - faturamentoTotal);
 
             if (faturamentoTotal < faturamentoZeroTotal) {
-                const porcentagemVisual = faturamentoZeroTotal > 0 ? Math.min(100, Math.round((faturamentoTotal / faturamentoZeroTotal) * 100)) : 0;
+                porcentagemVisual = faturamentoZeroTotal > 0 ? Math.min(100, Math.round((faturamentoTotal / faturamentoZeroTotal) * 100)) : 0;
 
                 barra.style.width = porcentagemVisual + '%';
                 barra.className = "bg-red-500 h-full transition-all duration-700 rounded-full";
-                labelPorcentagem.innerText = porcentagemVisual + '% (Zero a Zero)';
+                labelPorcentagem.innerText = porcentagemVisual + '% (Prejuízo)';
 
-                txtTitulo.innerText = "⚠️ ESTÁGIO 1: COBRINDO CUSTOS (ZERO A ZERO)";
+                txtTitulo.innerText = "⚠️ ESTÁGIO 1: FASE DE PREJUÍZO";
                 cardStatus.className = "bg-red-50 border border-red-200 p-3.5 rounded-2xl flex flex-col gap-1 text-center shadow-sm";
                 txtTitulo.className = "text-xs font-black text-red-800 uppercase";
                 
-                textoSimuladorIA.innerText = `Custo real com volta e desgaste: ${formatarMoeda(custoTotal)}. Faltam ${formatarMoeda(faltaCobrirFaturamento)} em vendas para empatar os custos antes do lucro.`;
+                textoSimuladorIA.innerText = `Atenção na rota! Custos em ${formatarMoeda(custoTotal)} e comissão gerada em ${formatarMoeda(comissaoBruta)}. Faltam vendas para cobrir o deslocamento.`;
 
             } else if (lucroLiquido < metaLucro) {
-                const porcentagemVisual = metaLucro > 0 ? Math.min(100, Math.max(0, Math.round((lucroLiquido / metaLucro) * 100))) : 0;
+                let lucroAcimaDoCusto = comissaoBruta - custoTotal;
+                porcentagemVisual = metaLucro > 0 ? Math.min(100, Math.max(0, Math.round((lucroAcimaDoCusto / metaLucro) * 100))) : 0;
 
                 barra.style.width = porcentagemVisual + '%';
                 barra.className = "bg-emerald-500 h-full transition-all duration-700 rounded-full";
                 labelPorcentagem.innerText = porcentagemVisual + '%';
 
-                txtTitulo.innerText = "📈 ESTÁGIO 2: NO LUCRO (RUMO À META)";
+                txtTitulo.innerText = "📈 ESTÁGIO 2: NO LUCRO (FALTA POUCO)";
                 cardStatus.className = "bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl flex flex-col gap-1 text-center shadow-sm";
                 txtTitulo.className = "text-xs font-black text-emerald-800 uppercase";
 
-                textoSimuladorIA.innerText = `Zero a zero batido! Lucro líquido atual de ${formatarMoeda(lucroLiquido)}. Faltam ${formatarMoeda(metaLucro - lucroLiquido)} de lucro para bater a meta.`;
+                textoSimuladorIA.innerText = `Bom trabalho! Custos cobertos. Lucro líquido atual de ${formatarMoeda(lucroLiquido)}. Faltam ${formatarMoeda(metaLucro - lucroLiquido)} para bater a meta!`;
 
             } else {
-                const porcentagemReal = metaLucro > 0 ? Math.round((lucroLiquido / metaLucro) * 100) : 100;
-                const sobraMeta = lucroLiquido - metaLucro;
+                let lucroAcimaDoCusto = comissaoBruta - custoTotal;
+                let porcentagemReal = metaLucro > 0 ? Math.round((lucroAcimaDoCusto / metaLucro) * 100) : 100;
 
                 barra.style.width = '100%';
                 barra.className = "bg-amber-500 h-full transition-all duration-700 rounded-full animar-piscar";
@@ -334,7 +313,7 @@
                 cardStatus.className = "bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex flex-col gap-1 text-center shadow-sm";
                 txtTitulo.className = "text-xs font-black text-amber-800 uppercase";
 
-                textoSimuladorIA.innerText = `Meta do dia batida! Lucro líquido de ${formatarMoeda(lucroLiquido)} (+${formatarMoeda(sobraMeta)} acima da meta). Tudo que entrar agora é extra.`;
+                textoSimuladorIA.innerText = `Meta batida e estourada! Lucro livre de ${formatarMoeda(lucroLiquido)} (${porcentagemReal}% da meta) garantido no bolso.`;
             }
 
             const boxVisitas = document.getElementById('contadorVisitasBox');
@@ -354,9 +333,4 @@
         <div class="flex justify-center gap-4 text-[10px] text-slate-400 font-bold">
             <a href="termos" class="hover:text-blue-600 transition">Termos de Uso</a>
             <span>•</span>
-            <a href="privacidade" class="hover:text-blue-600 transition">Política de Privacidade</a>
-        </div>
-        <span class="text-[9px] text-slate-400">© 2026 Rota Lucrativa (@custo.por.km)</span>
-    </footer>
-</body>
-</html>
+            <a href="privacidad
