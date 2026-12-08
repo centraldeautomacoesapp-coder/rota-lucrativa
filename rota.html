@@ -78,11 +78,11 @@
         <!-- Bloco de Metas Dinâmicas -->
         <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex flex-col gap-2.5 shadow-sm">
             <div class="flex justify-between items-center pb-2 border-b border-slate-200">
-                <span id="labelMetaZero" class="text-[10px] font-black uppercase tracking-wider text-slate-600">🎯 Zero a Zero (Neste Cliente):</span>
+                <span id="labelMetaZero" class="text-[10px] font-black uppercase tracking-wider text-slate-600">🎯 ZERO A ZERO (FATURAMENTO BRUTO):</span>
                 <span id="metaCobrirCustos" class="text-xs font-black text-amber-700">R$ 0,00</span>
             </div>
             <div class="flex justify-between items-center">
-                <span id="labelMetaLucro" class="text-[10px] font-black uppercase tracking-wider text-slate-900">🏆 Alvo Inteligente (Neste Cliente):</span>
+                <span id="labelMetaLucro" class="text-[10px] font-black uppercase tracking-wider text-slate-900">🏆 META DE LUCRO (FATURAMENTO):</span>
                 <span id="metaBaterLucro" class="text-xs font-black text-emerald-700">R$ 0,00</span>
             </div>
             <span id="legendaRecalculo" class="text-[9px] text-slate-400 text-center font-semibold italic mt-0.5">Ajustado conforme os clientes restantes e os custos da rota.</span>
@@ -317,36 +317,36 @@
 
                 let alvoSugeridoCliente = 0;
 
+                if (jaBateuCustos) {
+                    const comissaoAtual = faturamentoAtual * (comissaoPerc / 100);
+                    const lucroLiquidoAtual = comissaoAtual - custoTotal;
+                    labelZero.innerText = "✨ CUSTOS PAGOS • LUCRO LÍQUIDO:";
+                    spanZero.innerText = formatarMoeda(lucroLiquidoAtual);
+                    spanZero.className = "text-xs font-black text-emerald-600";
+                } else {
+                    const faturamentoBrutoZeroCliente = Math.min(faltaCobrirCustosTotal / clientesRestantes, tetoPorCliente);
+                    labelZero.innerText = "🎯 ZERO A ZERO (FATURAMENTO BRUTO):";
+                    spanZero.innerText = formatarMoeda(faturamentoBrutoZeroCliente);
+                    spanZero.className = "text-xs font-black text-amber-700";
+                }
+
                 if (metaJaBatida) {
                     alvoSugeridoCliente = 0;
                     labelLucro.innerText = "🏆 META DO DIA BATIDA:";
                     spanLucro.innerText = "R$ 0,00 (Extra)";
                     spanLucro.className = "text-xs font-black text-amber-600";
                 } else if (!jaBateuCustos) {
-                    const faturamentoBrutoRestanteCliente = faltaCobrirCustosTotal / clientesRestantes;
-                    alvoSugeridoCliente = Math.min(faturamentoBrutoRestanteCliente, tetoPorCliente);
-                    labelLucro.innerText = "🎯 Alvo p/ Zerar Custos (Cliente):";
+                    const faturamentoBrutoRestanteCliente = Math.min(faltaCobrirCustosTotal / clientesRestantes, tetoPorCliente);
+                    alvoSugeridoCliente = faturamentoBrutoRestanteCliente;
+                    labelLucro.innerText = "🎯 ALVO P/ ZERAR CUSTOS (FATURAMENTO):";
                     spanLucro.innerText = formatarMoeda(alvoSugeridoCliente);
                     spanLucro.className = "text-xs font-black text-blue-700";
                 } else {
                     const mediaRestanteMeta = faltaBaterMetaTotal / clientesRestantes;
                     alvoSugeridoCliente = Math.min(mediaRestanteMeta, tetoPorCliente);
-                    labelLucro.innerText = "🏆 Meta de Lucro (Neste Cliente):";
+                    labelLucro.innerText = "🏆 META DE LUCRO (FATURAMENTO):";
                     spanLucro.innerText = formatarMoeda(alvoSugeridoCliente);
                     spanLucro.className = "text-xs font-black text-emerald-700";
-                }
-
-                if (jaBateuCustos) {
-                    const comissaoAtual = faturamentoAtual * (comissaoPerc / 100);
-                    const lucroLiquidoAtual = comissaoAtual - custoTotal;
-                    labelZero.innerText = "✨ JÁ LUCRANDO (LUCRO LÍQUIDO ATUAL):";
-                    spanZero.innerText = formatarMoeda(lucroLiquidoAtual);
-                    spanZero.className = "text-xs font-black text-emerald-600";
-                } else {
-                    const faltaZeroNesteCliente = Math.min(faltaCobrirCustosTotal / clientesRestantes, tetoPorCliente);
-                    labelZero.innerText = "🎯 Zero a Zero (Falta p/ Empatar):";
-                    spanZero.innerText = `${formatarMoeda(faltaZeroNesteCliente)} (Falta ${formatarMoeda(faltaCobrirCustosTotal)})`;
-                    spanZero.className = "text-xs font-black text-amber-700";
                 }
 
                 document.getElementById('legendaRecalculo').innerText =
