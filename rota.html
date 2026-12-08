@@ -151,6 +151,10 @@
             const faturamentoAtual = parseFloat(estadoDia.faturamentoAtual) || 0;
 
             const taxa = comissaoPerc / 100;
+            const comissaoAtual = faturamentoAtual * taxa;
+            const lucroLiquidoAtual = comissaoAtual - custoTotal;
+            const lucroExtraAtual = Math.max(0, lucroLiquidoAtual - metaLucroDia);
+
             const faturamentoZeroTotal = custoTotal > 0 ? (custoTotal / taxa) : 0;
             const faltaCobrirCustosTotal = Math.max(0, faturamentoZeroTotal - faturamentoAtual);
 
@@ -158,18 +162,16 @@
             const faltaBaterMetaTotal = Math.max(0, faturamentoMetaTotal - faturamentoAtual);
 
             const jaBateuCustos = faltaCobrirCustosTotal <= 0;
-            const metaJaBatida = faltaBaterMetaTotal <= 0;
+            const metaJaBatida = lucroLiquidoAtual >= metaLucroDia && metaLucroDia >= 0;
 
             const labelZero = document.getElementById('labelMetaZero');
             const spanZero = document.getElementById('metaCobrirCustos');
             const labelLucro = document.getElementById('labelMetaLucro');
             const spanLucro = document.getElementById('metaBaterLucro');
 
-            // Zero a zero TOTAL da rota; após batido, muda para LUCRANDO mostrando o lucro líquido atual
             if (jaBateuCustos) {
-                const lucroAtual = (faturamentoAtual * taxa) - custoTotal;
                 labelZero.innerText = "💰 LUCRANDO:";
-                spanZero.innerText = formatarMoeda(lucroAtual);
+                spanZero.innerText = formatarMoeda(lucroLiquidoAtual);
                 spanZero.className = "text-xs font-black text-emerald-600";
             } else {
                 labelZero.innerText = "🎯 ZERO A ZERO (TOTAL ROTA):";
@@ -177,14 +179,13 @@
                 spanZero.className = "text-xs font-black text-amber-700";
             }
 
-            // Pedido mínimo sugerido neste cliente conforme o saldo restante e clientes restantes
             const pedidoMinimoCliente = metaJaBatida
                 ? 0
                 : (faltaBaterMetaTotal / clientesRestantes);
 
             if (metaJaBatida) {
-                labelLucro.innerText = "🏆 META DO DIA BATIDA:";
-                spanLucro.innerText = "R$ 0,00 (Livre)";
+                labelLucro.innerText = "🏆 LUCRO EXTRA ATUAL:";
+                spanLucro.innerText = `+${formatarMoeda(lucroExtraAtual)}`;
                 spanLucro.className = "text-xs font-black text-amber-600";
             } else {
                 labelLucro.innerText = "📦 PEDIDO MÍNIMO (CLIENTE):";
@@ -192,8 +193,9 @@
                 spanLucro.className = "text-xs font-black text-emerald-700";
             }
 
-            document.getElementById('legendaRecalculo').innerText =
-                `Comissão ${comissaoPerc}% • ${clientesRestantes} atendimento(s) restante(s) • Zero a zero cai a cada venda.`;
+            document.getElementById('legendaRecalculo').innerText = metaJaBatida
+                ? `Meta de ${formatarMoeda(metaLucroDia)} batida • Lucro líquido total: ${formatarMoeda(lucroLiquidoAtual)}.`
+                : `Comissão ${comissaoPerc}% • ${clientesRestantes} atendimento(s) restante(s) • Zero a zero cai a cada venda.`;
 
             gerarMensagemCopilotoAvancada(
                 estadoDia,
@@ -201,12 +203,14 @@
                 faltaCobrirCustosTotal,
                 jaBateuCustos,
                 metaJaBatida,
-                pedidoMinimoCliente
+                pedidoMinimoCliente,
+                lucroLiquidoAtual,
+                lucroExtraAtual
             );
         };
 
         function gerarMensagemPorFase(tipo, dados) {
-            const { valorAnterior, faltaCobrirCustosTotal, pedidoMinimoCliente } = dados;
+            const { valorAnterior, faltaCobrirCustosTotal, pedidoMinimoCliente, lucroLiquidoAtual, lucroExtraAtual } = dados;
             const bancos = {
                 inicio: [
                     `Para bater o zero a zero da rota, faltam ${formatarMoeda(faltaCobrirCustosTotal)} em vendas. Pedido mínimo sugerido neste cliente: ${formatarMoeda(pedidoMinimoCliente)}.`
@@ -215,7 +219,7 @@
                     `Zero a zero batido! Os custos da rota já estão cobertos. Pedido mínimo sugerido neste cliente para a meta: ${formatarMoeda(pedidoMinimoCliente)}.`
                 ],
                 metaBatida: [
-                    `Meta diária batida! Tudo o que você vender neste cliente agora é extra.`
+                    `Meta diária batida! Você já acumula ${formatarMoeda(lucroLiquidoAtual)} de lucro líquido, sendo +${formatarMoeda(lucroExtraAtual)} de lucro extra. Tudo que vender aqui agora aumenta esse extra!`
                 ],
                 zerouAnterior: [
                     `Cliente anterior não comprou. Ainda faltam ${formatarMoeda(faltaCobrirCustosTotal)} para o zero a zero total. Pedido mínimo aqui: ${formatarMoeda(pedidoMinimoCliente)}.`
@@ -231,7 +235,7 @@
             return lista[Math.floor(Math.random() * lista.length)];
         }
 
-        function gerarMensagemCopilotoAvancada(estadoDia, indiceAtual, faltaCobrirCustosTotal, jaBateuCustos, metaJaBatida, pedidoMinimoCliente) {
+        function gerarMensagemCopilotoAvancada(estadoDia, indiceAtual, faltaCobrirCustosTotal, jaBateuCustos, metaJaBatida, pedidoMinimoCliente, lucroLiquidoAtual, lucroExtraAtual) {
             const box = document.getElementById('boxCopilotoCliente');
             const icone = document.getElementById('iconeCopilotoCliente');
             const titulo = document.getElementById('tituloCopilotoCliente');
@@ -251,7 +255,7 @@
                 tipoMensagem = 'metaBatida';
                 estiloBox = "bg-amber-50 border border-amber-200 text-amber-950";
                 iconeEmoji = "🏆";
-                tituloTexto = "COPILOTO IA • META SUPERADA";
+                tituloTexto = "COPILOTO IA • LUCRO EXTRA ATIVO";
             } else if (jaBateuCustos) {
                 tipoMensagem = 'zeroZerado';
                 estiloBox = "bg-emerald-50 border border-emerald-200 text-emerald-950";
@@ -282,7 +286,9 @@
             msg.innerText = gerarMensagemPorFase(tipoMensagem, {
                 valorAnterior,
                 faltaCobrirCustosTotal,
-                pedidoMinimoCliente
+                pedidoMinimoCliente,
+                lucroLiquidoAtual,
+                lucroExtraAtual
             });
         }
 
