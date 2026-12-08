@@ -165,10 +165,11 @@
             const labelLucro = document.getElementById('labelMetaLucro');
             const spanLucro = document.getElementById('metaBaterLucro');
 
-            // Zero a zero TOTAL da rota (diminui conforme as vendas registradas até zerar)
+            // Zero a zero TOTAL da rota; após batido, muda para LUCRANDO mostrando o lucro líquido atual
             if (jaBateuCustos) {
-                labelZero.innerText = "🎯 ZERO A ZERO (TOTAL ROTA):";
-                spanZero.innerText = "R$ 0,00 (Zerado)";
+                const lucroAtual = (faturamentoAtual * taxa) - custoTotal;
+                labelZero.innerText = "💰 LUCRANDO:";
+                spanZero.innerText = formatarMoeda(lucroAtual);
                 spanZero.className = "text-xs font-black text-emerald-600";
             } else {
                 labelZero.innerText = "🎯 ZERO A ZERO (TOTAL ROTA):";
