@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>
+        try {
+            const rotaSalva = JSON.parse(localStorage.getItem('rca_estado_dia'));
+            if (rotaSalva && rotaSalva.ativo === true) {
+                window.location.replace("painel");
+            }
+        } catch (e) {}
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rota Lucrativa - Calculadora para Vendedores</title>
