@@ -5,17 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rota Lucrativa - Atendimento</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <meta name="theme-color" content="#0f172a">
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3Z25JB87EX"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3Z25JB87EX');
-    </script>
-
     <style>
         @keyframes fadeInSlide {
             from { opacity: 0; transform: translateY(10px); }
@@ -44,11 +33,11 @@
             </button>
             <div class="flex items-center gap-2">
                 <div class="text-right">
-                    <span id="contadorProgressoTopo" class="text-xs font-black text-blue-950 tracking-wider uppercase leading-none block">CLIENTE 1 DE 1</span>
+                    <span id="contadorProgressoTopo" class="text-xs font-black text-blue-950 tracking-wider uppercase leading-none block">CLIENTE 1 DE X</span>
                     <span class="text-[9px] text-emerald-700 font-extrabold block">@custo.por.km</span>
                 </div>
                 <div class="w-8 h-8 rounded-full border border-blue-900/20 overflow-hidden flex items-center justify-center bg-blue-50">
-                    <img src="/assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='/logo.jpg'">
+                    <img src="assets/logo.jpg" alt="Logo" class="w-full h-full object-cover" onerror="this.src='logo.jpg'">
                 </div>
             </div>
         </div>
@@ -57,10 +46,10 @@
         <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex flex-col gap-3 shadow-sm">
             <div class="flex flex-col gap-0.5">
                 <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Estabelecimento da Parada</span>
-                <h2 id="nomeClienteAtual" class="text-sm font-black text-slate-900 leading-snug">Cliente da Rota</h2>
+                <h2 id="nomeClienteAtual" class="text-sm font-black text-slate-900 leading-snug">Carregando cliente...</h2>
             </div>
             
-            <a id="linkWazeMaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-black py-3 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 animar-piscar">
+            <a id="linkWazeMaps" href="#" target="_blank" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-black py-3 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 animar-piscar">
                 <span class="text-base">🗺️</span>
                 <span>ABRIR ROTA NO GOOGLE MAPS</span>
             </a>
@@ -71,21 +60,21 @@
             <span id="iconeCopilotoCliente" class="text-lg mt-0.5">🤖</span>
             <div class="flex flex-col gap-1">
                 <span id="tituloCopilotoCliente" class="text-[9px] font-black uppercase tracking-widest text-blue-700">COPILOTO IA • ANÁLISE EM TEMPO REAL</span>
-                <p id="mensagemCopilotoCliente" class="text-xs font-medium leading-relaxed text-blue-900">Foque em cobrir os custos da rota primeiro e depois avançar na meta de lucro.</p>
+                <p id="mensagemCopilotoCliente" class="text-xs font-medium leading-relaxed text-blue-900">Analisando rota...</p>
             </div>
         </div>
 
         <!-- Bloco de Metas Dinâmicas -->
         <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex flex-col gap-2.5 shadow-sm">
             <div class="flex justify-between items-center pb-2 border-b border-slate-200">
-                <span id="labelMetaZero" class="text-[10px] font-black uppercase tracking-wider text-slate-600">🎯 ZERO A ZERO (NESTE CLIENTE):</span>
+                <span id="labelMetaZero" class="text-[10px] font-black uppercase tracking-wider text-slate-600">🎯 Zero a Zero (Neste Cliente):</span>
                 <span id="metaCobrirCustos" class="text-xs font-black text-amber-700">R$ 0,00</span>
             </div>
             <div class="flex justify-between items-center">
-                <span id="labelMetaLucro" class="text-[10px] font-black uppercase tracking-wider text-slate-900">💰 JÁ LUCRANDO (NESTE CLIENTE):</span>
+                <span id="labelMetaLucro" class="text-[10px] font-black uppercase tracking-wider text-slate-900">💰 Já Lucrando (Neste Cliente):</span>
                 <span id="metaBaterLucro" class="text-xs font-black text-emerald-700">R$ 0,00</span>
             </div>
-            <span id="legendaRecalculo" class="text-[9px] text-slate-400 text-center font-semibold italic mt-0.5">Faturamento bruto calculado pela comissão e clientes restantes.</span>
+            <span id="legendaRecalculo" class="text-[9px] text-slate-400 text-center font-semibold italic mt-0.5">Recalculado em tempo real conforme os atendimentos restantes.</span>
         </div>
 
         <!-- Formulário de Registro da Venda -->
@@ -116,28 +105,6 @@
     </div>
 
     <script>
-        const FATOR_VOLTA = 0.50;
-        const FATOR_DESGASTE = 0.25;
-
-        function lerJSON(chave, padrao) {
-            try {
-                const raw = localStorage.getItem(chave);
-                if (!raw) return padrao;
-                const parsed = JSON.parse(raw);
-                return parsed && typeof parsed === 'object' ? parsed : padrao;
-            } catch (e) {
-                return padrao;
-            }
-        }
-
-        function paraNumero(val, padrao = 0) {
-            if (typeof val === 'number') return Number.isFinite(val) ? val : padrao;
-            if (!val) return padrao;
-            const limpo = String(val).replace('R$', '').replace(/\s+/g, '').replace(/\./g, '').replace(',', '.');
-            const num = parseFloat(limpo);
-            return Number.isFinite(num) ? num : padrao;
-        }
-
         function mascaraMoeda(i) {
             let v = i.value.replace(/\D/g, '');
             if (v === '') { i.value = ''; return; }
@@ -147,78 +114,140 @@
         }
 
         function limparMoeda(str) {
-            return paraNumero(str, 0);
+            if (!str) return 0;
+            return parseFloat(String(str).replace('R$', '').replace(/\./g, '').replace(',', '.')) || 0;
         }
 
         function formatarMoeda(valor) {
-            const num = paraNumero(valor, 0);
-            return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        function calcularCustoRealRota(estadoDia, config) {
-            const custoSalvo = paraNumero(estadoDia && estadoDia.custoTotal, 0);
-            if (estadoDia && estadoDia.custoCalculadoInteligente && custoSalvo > 0) {
-                return custoSalvo;
+        window.onload = () => {
+            const estadoDia = JSON.parse(localStorage.getItem('rca_estado_dia'));
+            const config = JSON.parse(localStorage.getItem('rca_config'));
+
+            if (!estadoDia || !estadoDia.ativo) {
+                window.location.href = "/";
+                return;
             }
-            const kmBase = paraNumero(
-                (estadoDia && (estadoDia.kmMaps || estadoDia.kmRota || estadoDia.kmTotal)) ||
-                (config && (config.kmMaps || config.kmRota || config.kmTotal)),
-                0
+
+            const listaClientes = estadoDia.listaClientes || [];
+            const totalClientes = Math.max(1, listaClientes.length > 1 ? listaClientes.length - 1 : 1);
+            const indiceAtual = estadoDia.indiceAtual || 0;
+            const clientesRestantes = Math.max(1, totalClientes - indiceAtual);
+
+            const indiceReal = indiceAtual + 1;
+            const clienteNome = listaClientes[indiceReal] || listaClientes[indiceAtual] || "Cliente Parada";
+
+            document.getElementById('contadorProgressoTopo').innerText = `CLIENTE ${indiceAtual + 1} DE ${totalClientes}`; document.getElementById('nomeClienteAtual').innerText = clienteNome;  const urlMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clienteNome)}`;
+            document.getElementById('linkWazeMaps').href = urlMaps;
+
+            const custoTotal = parseFloat(estadoDia.custoTotal) || 0;
+            const comissaoPerc = Math.max(0.1, config && config.percentualComissao ? parseFloat(config.percentualComissao) : 5);
+            const metaLucroDia = config && config.metaLucro ? parseFloat(config.metaLucro) : 200;
+            const faturamentoAtual = parseFloat(estadoDia.faturamentoAtual) || 0;
+
+            const taxa = comissaoPerc / 100;
+            const faturamentoZeroTotal = custoTotal > 0 ? (custoTotal / taxa) : 0;
+            const faltaCobrirCustosTotal = Math.max(0, faturamentoZeroTotal - faturamentoAtual);
+
+            const faturamentoMetaTotal = (metaLucroDia + custoTotal) / taxa;
+            const faltaBaterMetaTotal = Math.max(0, faturamentoMetaTotal - faturamentoAtual);
+
+            const jaBateuCustos = faturamentoAtual >= faturamentoZeroTotal;
+            const metaJaBatida = faltaBaterMetaTotal <= 0;
+
+            const labelZero = document.getElementById('labelMetaZero');
+            const spanZero = document.getElementById('metaCobrirCustos');
+            const labelLucro = document.getElementById('labelMetaLucro');
+            const spanLucro = document.getElementById('metaBaterLucro');
+
+            // Faturamento bruto por cliente para zero a zero
+            const faturamentoZeroCliente = faltaCobrirCustosTotal / clientesRestantes;
+
+            // Faturamento bruto por cliente para já começar tendo lucro (cobre custo restante + avança na meta)
+            const faturamentoLucroCliente = metaJaBatida
+                ? 0
+                : (faltaBaterMetaTotal / clientesRestantes);
+
+            if (jaBateuCustos) {
+                const comissaoAtual = faturamentoAtual * taxa;
+                const lucroLiquidoAtual = comissaoAtual - custoTotal;
+                labelZero.innerText = "✨ CUSTOS PAGOS • LUCRO LÍQUIDO:";
+                spanZero.innerText = formatarMoeda(lucroLiquidoAtual);
+                spanZero.className = "text-xs font-black text-emerald-600";
+            } else {
+                labelZero.innerText = "🎯 ZERO A ZERO (FATURAMENTO CLIENTE):";
+                spanZero.innerText = formatarMoeda(faturamentoZeroCliente);
+                spanZero.className = "text-xs font-black text-amber-700";
+            }
+
+            if (metaJaBatida) {
+                labelLucro.innerText = "🏆 META DO DIA BATIDA:";
+                spanLucro.innerText = "R$ 0,00 (Extra)";
+                spanLucro.className = "text-xs font-black text-amber-600";
+            } else {
+                labelLucro.innerText = "💰 JÁ LUCRANDO (FATURAMENTO CLIENTE):";
+                spanLucro.innerText = formatarMoeda(faturamentoLucroCliente);
+                spanLucro.className = "text-xs font-black text-emerald-700";
+            }
+
+            document.getElementById('legendaRecalculo').innerText = `Faturamento bruto pela comissão (${comissaoPerc}\%) •${clientesRestantes} atendimento(s) restante(s).`;
+
+            gerarMensagemCopilotoAvancada(
+                estadoDia,
+                indiceAtual,
+                clientesRestantes,
+                faltaBaterMetaTotal,
+                jaBateuCustos,
+                faturamentoZeroCliente,
+                faturamentoLucroCliente
             );
-            const precoLitro = paraNumero((estadoDia && estadoDia.precoLitro) || (config && config.precoLitro), 6.29);
-            const kmPorLitro = paraNumero((estadoDia && estadoDia.kmPorLitro) || (config && config.kmPorLitro), 11.5);
-
-            if (kmBase > 0 && kmPorLitro > 0) {
-                const kmComVolta = kmBase * (1 + FATOR_VOLTA);
-                const custoCombustivel = (kmComVolta / kmPorLitro) * precoLitro;
-                return custoCombustivel * (1 + FATOR_DESGASTE);
-            }
-            return custoSalvo;
-        }
+        };
 
         function gerarMensagemPorFase(tipo, dados) {
-            const { valorAnterior, alvoZeroCliente, alvoLucroCliente, faltaZeroTotal, metaLucroDia } = dados;
+            const { valorAnterior, faturamentoZeroCliente, faturamentoLucroCliente } = dados;
             const bancos = {
-                inicioZero: [
-                    `Para empatar os custos neste cliente, mire em ${formatarMoeda(alvoZeroCliente)}. Para já começar tendo lucro líquido no dia, busque ${formatarMoeda(alvoLucroCliente)}.`
+                inicio: [
+                    `Largada da rota! Para o zero a zero neste cliente, mire em ${formatarMoeda(faturamentoZeroCliente)}; para já ter lucro, busque ${formatarMoeda(faturamentoLucroCliente)}.`
                 ],
                 zeroZerado: [
-                    `Custos da rota já pagos! Para manter o ritmo da meta de lucro (${formatarMoeda(metaLucroDia)} líquidos), mire em ${formatarMoeda(alvoLucroCliente)} neste cliente.`
+                    `Custos da rota cobertos! Agora o foco é lucro: mire em ${formatarMoeda(faturamentoLucroCliente)} neste cliente para manter a meta.`
                 ],
                 metaBatida: [
-                    `Meta diária batida! Tudo o que você vender aqui agora aumenta seu lucro livre.`
+                    `Meta diária batida! Tudo o que você vender neste cliente agora é lucro extra.`
                 ],
                 zerouAnterior: [
-                    `Cliente anterior não comprou. Recalculei: para zerar custos neste ponto, busque ${formatarMoeda(alvoZeroCliente)}; para já ter lucro, mire em ${formatarMoeda(alvoLucroCliente)}.`
+                    `O cliente anterior não comprou. Recalculei: ${formatarMoeda(faturamentoZeroCliente)} para zero a zero e${formatarMoeda(faturamentoLucroCliente)} para já ter lucro aqui.`
                 ],
                 superouAnterior: [
-                    `Boa venda anterior de ${formatarMoeda(valorAnterior)}! Ainda faltam ${formatarMoeda(faltaZeroTotal)} em vendas para zerar custos: mire em ${formatarMoeda(alvoZeroCliente)} (ou ${formatarMoeda(alvoLucroCliente)} p/ já lucrar).`
+                    `Boa venda anterior de ${formatarMoeda(valorAnterior)}! Atualizei este cliente: ${formatarMoeda(faturamentoZeroCliente)} (zero a zero) e${formatarMoeda(faturamentoLucroCliente)} (já lucrando).`
                 ],
                 abaixoAnterior: [
-                    `Venda anterior foi de ${formatarMoeda(valorAnterior)}. Atualizei os alvos: ${formatarMoeda(alvoZeroCliente)} para zero a zero e ${formatarMoeda(alvoLucroCliente)} para já ter lucro.`
+                    `O cliente anterior comprou ${formatarMoeda(valorAnterior)}. Ajuste feito: busque ${formatarMoeda(faturamentoZeroCliente)} para zero a zero ou${formatarMoeda(faturamentoLucroCliente)} para já lucrar.`
                 ]
             };
-            const lista = bancos[tipo] || bancos.inicioZero;
+            const lista = bancos[tipo] || bancos.inicio;
             return lista[Math.floor(Math.random() * lista.length)];
         }
 
-        function gerarMensagemCopilotoAvancada(estadoDia, indiceAtual, faltaZeroTotal, jaBateuCustos, metaJaBatida, alvoZeroCliente, alvoLucroCliente, metaLucroDia) {
+        function gerarMensagemCopilotoAvancada(estadoDia, indiceAtual, clientesRestantes, faltaTotalMeta, jaBateuCustos, faturamentoZeroCliente, faturamentoLucroCliente) {
             const box = document.getElementById('boxCopilotoCliente');
             const icone = document.getElementById('iconeCopilotoCliente');
             const titulo = document.getElementById('tituloCopilotoCliente');
             const msg = document.getElementById('mensagemCopilotoCliente');
 
-            const registros = (estadoDia && estadoDia.registrosVendas) || {};
+            const registros = estadoDia.registrosVendas || {};
             const vendaAnteriorObj = indiceAtual > 0 ? registros[indiceAtual - 1] : null;
-            const valorAnterior = vendaAnteriorObj ? paraNumero(vendaAnteriorObj.valor, 0) : 0;
-            const metaAlvoAnterior = vendaAnteriorObj ? paraNumero(vendaAnteriorObj.metaAlvo, 0) : 0;
+            const valorAnterior = vendaAnteriorObj ? (vendaAnteriorObj.valor || 0) : 0;
+            const metaAlvoAnterior = vendaAnteriorObj ? (vendaAnteriorObj.metaAlvo || 0) : 0;
 
-            let tipoMensagem = 'inicioZero';
+            let tipoMensagem = 'inicio';
             let estiloBox = "bg-blue-50 border border-blue-200 text-blue-950";
             let iconeEmoji = "🚀";
             let tituloTexto = "COPILOTO IA • ESTRATÉGIA DE PARADA";
 
-            if (metaJaBatida) {
+            if (jaBateuCustos && faltaTotalMeta <= 0) {
                 tipoMensagem = 'metaBatida';
                 estiloBox = "bg-amber-50 border border-amber-200 text-amber-950";
                 iconeEmoji = "🏆";
@@ -252,110 +281,50 @@
             titulo.innerText = tituloTexto;
             msg.innerText = gerarMensagemPorFase(tipoMensagem, {
                 valorAnterior,
-                metaAlvoAnterior,
-                alvoZeroCliente,
-                alvoLucroCliente,
-                faltaZeroTotal,
-                metaLucroDia
+                faturamentoZeroCliente,
+                faturamentoLucroCliente
             });
         }
 
-        window.onload = () => {
-            try {
-                const estadoDia = lerJSON('rca_estado_dia', null);
-                const config = lerJSON('rca_config', { metaLucro: 100, percentualComissao: 2 });
+        function salvarVenda(valorForcado) {
+            let estadoDia = JSON.parse(localStorage.getItem('rca_estado_dia'));
+            const valorVendido = valorForcado !== null ? valorForcado : limparMoeda(document.getElementById('inputValorVenda').value);
+            
+            const indice = estadoDia.indiceAtual || 0;
+            const listaClientes = estadoDia.listaClientes || [];
+            const nomeCliente = listaClientes[indice + 1] || listaClientes[indice] || `Cliente ${indice + 1}`;
+            const metaAlvoAtual = limparMoeda(document.getElementById('metaBaterLucro').innerText);
 
-                if (!estadoDia || !estadoDia.ativo) {
-                    window.location.href = "/";
-                    return;
-                }
+            if (!estadoDia.registrosVendas) estadoDia.registrosVendas = {};
+            estadoDia.registrosVendas[indice] = { 
+                nome: nomeCliente, 
+                valor: valorVendido,
+                metaAlvo: metaAlvoAtual
+            };
 
-                const listaClientes = Array.isArray(estadoDia.listaClientes) ? estadoDia.listaClientes : [];
-                const totalClientes = Math.max(
-                    1,
-                    listaClientes.length > 1 ? listaClientes.length - 1 : paraNumero(estadoDia.totalVisitas, 1)
-                );
-                const indiceAtual = Math.max(0, paraNumero(estadoDia.indiceAtual, 0));
-                const clientesRestantes = Math.max(1, totalClientes - indiceAtual);
+            let faturamentoTotal = 0;
+            Object.values(estadoDia.registrosVendas).forEach(item => {
+                faturamentoTotal += (item.valor || 0);
+            });
 
-                const indiceReal = indiceAtual + 1;
-                const clienteNome = (listaClientes[indiceReal] || listaClientes[indiceAtual] || `Cliente ${indiceReal}`).trim();
+            estadoDia.faturamentoAtual = faturamentoTotal;
+            estadoDia.indiceAtual = indice + 1;
 
-                document.getElementById('contadorProgressoTopo').innerText = `CLIENTE ${Math.min(indiceAtual + 1, totalClientes)} DE ${totalClientes}`;
-                document.getElementById('nomeClienteAtual').innerText = clienteNome;
+            localStorage.setItem('rca_estado_dia', JSON.stringify(estadoDia));
+            window.location.href = "painel";
+        }
+    </script>
 
-                const linkMaps = document.getElementById('linkWazeMaps');
-                linkMaps.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clienteNome)}`;
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8441485484978681" crossorigin="anonymous"></script>
 
-                const custoTotal = calcularCustoRealRota(estadoDia, config);
-                const comissaoPerc = Math.max(0.1, paraNumero(config.percentualComissao, 2));
-                const metaLucroDia = Math.max(0, paraNumero(config.metaLucro ?? config.metaLucroDiario, 100));
+    <footer class="w-full max-w-md mx-auto mt-6 py-4 flex flex-col items-center gap-2 border-t border-slate-200">
+        <div class="flex justify-center gap-4 text-[10px] text-slate-400 font-bold">
+            <a href="termos" class="hover:text-blue-600 transition">Termos de Uso</a>
+            <span>•</span>
+            <a href="privacidade" class="hover:text-blue-600 transition">Política de Privacidade</a>
+        </div>
 
-                let faturamentoAtual = paraNumero(estadoDia.faturamentoAtual, 0);
-                if (estadoDia.registrosVendas && typeof estadoDia.registrosVendas === 'object') {
-                    const valores = Object.values(estadoDia.registrosVendas);
-                    if (valores.length > 0) {
-                        faturamentoAtual = valores.reduce((acc, item) => acc + paraNumero(item && item.valor, 0), 0);
-                    }
-                }
-
-                const taxa = comissaoPerc / 100;
-                const faturamentoZeroTotal = custoTotal > 0 ? (custoTotal / taxa) : 0;
-                const faltaCobrirCustosTotal = Math.max(0, faturamentoZeroTotal - faturamentoAtual);
-
-                // Faturamento bruto necessário neste cliente para já cobrir o custo restante + gerar lucro positivo
-                const faltaZeroComissao = Math.max(0, custoTotal - (faturamentoAtual * taxa));
-                const faturamentoBrutoZeroCliente = faltaCobrirCustosTotal / clientesRestantes;
-
-                // Para já ter lucro neste cliente: precisa cobrir o restante do custo + ao menos o ritmo da meta de lucro
-                const faltaLucroTotal = Math.max(0, (metaLucroDia + custoTotal) - (faturamentoAtual * taxa));
-                const metaJaBatida = faltaLucroTotal <= 0;
-                const jaBateuCustos = faltaZeroComissao <= 0;
-
-                // Se ainda não zerou os custos, vender (faltaZeroComissao + 1º passo de lucro) já coloca no lucro;
-                // aqui calculamos o faturamento bruto para cobrir o custo restante + parcela da meta restante
-                const faturamentoBrutoLucroCliente = metaJaBatida
-                    ? 0
-                    : (faltaLucroTotal / clientesRestantes);
-
-                const labelZero = document.getElementById('labelMetaZero');
-                const spanZero = document.getElementById('metaCobrirCustos');
-                const labelLucro = document.getElementById('labelMetaLucro');
-                const spanLucro = document.getElementById('metaBaterLucro');
-
-                if (jaBateuCustos) {
-                    const lucroLiquidoAtual = (faturamentoAtual * taxa) - custoTotal;
-                    labelZero.innerText = "✨ CUSTOS PAGOS • LUCRO LÍQUIDO:";
-                    spanZero.innerText = formatarMoeda(lucroLiquidoAtual);
-                    spanZero.className = "text-xs font-black text-emerald-600";
-                } else {
-                    labelZero.innerText = "🎯 ZERO A ZERO (NESTE CLIENTE):";
-                    spanZero.innerText = formatarMoeda(faturamentoBrutoZeroCliente);
-                    spanZero.className = "text-xs font-black text-amber-700";
-                }
-
-                if (metaJaBatida) {
-                    labelLucro.innerText = "🏆 META DO DIA BATIDA:";
-                    spanLucro.innerText = "R$ 0,00 (Extra)";
-                    spanLucro.className = "text-xs font-black text-amber-600";
-                } else {
-                    labelLucro.innerText = "💰 JÁ LUCRANDO (NESTE CLIENTE):";
-                    spanLucro.innerText = formatarMoeda(faturamentoBrutoLucroCliente);
-                    spanLucro.className = "text-xs font-black text-emerald-700";
-                }
-
-                document.getElementById('legendaRecalculo').innerText =
-                    `Comissão: ${comissaoPerc}% • Custo real: ${formatarMoeda(custoTotal)} • ${clientesRestantes} cliente(s) restante(s)`;
-
-                gerarMensagemCopilotoAvancada(
-                    estadoDia,
-                    indiceAtual,
-                    faltaCobrirCustosTotal,
-                    jaBateuCustos,
-                    metaJaBatida,
-                    faturamentoBrutoZeroCliente,
-                    faturamentoBrutoLucroCliente,
-                    metaLucroDia
-                );
-            } catch (err) {
-                document.ge
+        <span class="text-[9px] text-slate-400">© 2026 Rota Lucrativa (@custo.por.km)</span>
+    </footer>
+</body>
+</html>
