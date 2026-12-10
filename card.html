@@ -140,7 +140,6 @@
             const easeOut = 1 - Math.pow(1 - progresso, 3);
             const pulso = Math.sin(agora / 300) * 0.5 + 0.5;
 
-            // 1. FUNDO CLARO VIBRANTE
             const gradFundo = ctx.createLinearGradient(0, 0, 0, H);
             gradFundo.addColorStop(0, '#ffffff');
             gradFundo.addColorStop(0.5, '#f0f9ff');
@@ -148,7 +147,6 @@
             ctx.fillStyle = gradFundo;
             ctx.fillRect(0, 0, W, H);
 
-            // 2. PARTÍCULAS FLUTUANTES
             particulas.forEach(p => {
                 p.y -= p.velY;
                 if (p.y < -20) p.y = H + 20;
@@ -161,7 +159,6 @@
                 ctx.restore();
             });
 
-            // 3. MOLDURA EXTERNA
             ctx.save();
             ctx.strokeStyle = `rgba(16, 185, 129, ${0.4 + pulso * 0.4})`;
             ctx.lineWidth = 8;
@@ -169,7 +166,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // 4. CABEÇALHO
             ctx.fillStyle = '#fef3c7';
             desenharRetanguloArredondado(ctx, 50, 55, 290, 40, 20);
             ctx.fill();
@@ -198,7 +194,6 @@
             ctx.font = '700 21px sans-serif';
             ctx.fillText('Resumo de Performance na Estrada', 50, 174);
 
-            // 5. CARD 1: FATURAMENTO
             ctx.save();
             ctx.shadowColor = 'rgba(37, 99, 235, 0.15)';
             ctx.shadowBlur = 20;
@@ -227,7 +222,6 @@
             ctx.font = '900 58px sans-serif';
             ctx.fillText(formatarMoeda(fatAnimado), W / 2, 342);
 
-            // 6. CARD 2: LUCRO LÍQUIDO
             ctx.save();
             ctx.shadowColor = 'rgba(16, 185, 129, 0.25)';
             ctx.shadowBlur = 25;
@@ -257,7 +251,6 @@
             ctx.font = '700 17px sans-serif';
             ctx.fillText('Já descontando combustível e manutenção!', W / 2, 588);
 
-            // 7. RESUMO DO HISTÓRICO (PARADAS, VENDAS FEITAS E PERDIDAS)
             const cardY = 640;
             const cardH = 128;
             ctx.fillStyle = '#ffffff';
@@ -271,7 +264,6 @@
             const feitasAnim = Math.round(dadosRota.vendasFeitas * easeOut);
             const perdidasAnim = Math.round(dadosRota.vendasPerdidas * easeOut);
 
-            // Coluna 1: Paradas
             ctx.fillStyle = '#f8fafc';
             desenharRetanguloArredondado(ctx, 65, cardY + 14, colW - 8, cardH - 28, 16);
             ctx.fill();
@@ -283,7 +275,6 @@
             ctx.font = '900 34px sans-serif';
             ctx.fillText(String(dadosRota.visitas), 65 + (colW - 8) / 2, cardY + 88);
 
-            // Coluna 2: Vendas Feitas
             const c2X = 65 + colW + 4;
             ctx.fillStyle = '#ecfdf5';
             desenharRetanguloArredondado(ctx, c2X, cardY + 14, colW - 8, cardH - 28, 16);
@@ -295,7 +286,6 @@
             ctx.font = '900 34px sans-serif';
             ctx.fillText(String(feitasAnim), c2X + (colW - 8) / 2, cardY + 88);
 
-            // Coluna 3: Vendas Perdidas
             const c3X = 65 + (colW * 2) + 8;
             ctx.fillStyle = '#fef2f2';
             desenharRetanguloArredondado(ctx, c3X, cardY + 14, colW - 8, cardH - 28, 16);
@@ -307,7 +297,6 @@
             ctx.font = '900 34px sans-serif';
             ctx.fillText(String(perdidasAnim), c3X + (colW - 8) / 2, cardY + 88);
 
-            // 8. BARRA DE EFICIÊNCIA
             const barBoxY = 788;
             ctx.fillStyle = '#ffffff';
             desenharRetanguloArredondado(ctx, 50, barBoxY, W - 100, 102, 22);
@@ -339,7 +328,6 @@
                 ctx.fill();
             }
 
-            // 9. FRASE MOTIVACIONAL
             ctx.fillStyle = '#1e293b';
             desenharRetanguloArredondado(ctx, 50, 910, W - 100, 92, 22);
             ctx.fill();
@@ -349,7 +337,6 @@
             ctx.textAlign = 'center';
             ctx.fillText('⛽ "Menos gasto na bomba, mais lucro no bolso!"', W / 2, 964);
 
-            // 10. RODAPÉ
             ctx.fillStyle = '#334155';
             ctx.font = '800 20px sans-serif';
             ctx.textAlign = 'center';
@@ -462,15 +449,21 @@
         }
     </script>
 
+    <!-- ========================================== -->
+    <!-- BLOCO PADRÃO UNIFICADO: ADDSENSE E RODAPÉ  -->
+    <!-- ========================================== -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8441485484978681" crossorigin="anonymous"></script>
 
     <footer class="w-full max-w-md mx-auto mt-6 py-4 flex flex-col items-center gap-2 border-t border-slate-200">
-        <div class="flex justify-center gap-4 text-[10px] text-slate-400 font-bold">
+        <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-slate-400 font-bold">
             <a href="termos" class="hover:text-blue-600 transition">Termos de Uso</a>
             <span>•</span>
             <a href="privacidade" class="hover:text-blue-600 transition">Política de Privacidade</a>
+            <span>•</span>
+            <a href="sobre" class="hover:text-blue-600 transition">Sobre</a>
+            <span>•</span>
+            <a href="fale-conosco" class="hover:text-blue-600 transition">Fale Conosco</a>
         </div>
-
         <span class="text-[9px] text-slate-400">© 2026 Rota Lucrativa (@custo.por.km)</span>
     </footer>
 </body>
