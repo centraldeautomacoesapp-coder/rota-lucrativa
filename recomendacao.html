@@ -105,7 +105,6 @@
             const container = document.getElementById('corpoVitrineOuManutencao');
 
             if (!vitrineAtiva) {
-                // MENSAGEM DE EM BREVE / MANUTENÇÃO CASO ESTEJA DESLIGADO NO ADMIN
                 container.innerHTML = `
                     <div class="bg-amber-50 border border-amber-200 p-6 rounded-2xl text-center flex flex-col gap-3 my-4">
                         <span class="text-4xl">🚧</span>
@@ -150,7 +149,6 @@
                 </div>
             `;
 
-            // CARD DO VEÍCULO ATUAL
             html += `
                 <div class="p-3.5 rounded-2xl border bg-slate-50 border-slate-300 flex flex-col gap-3 shadow-sm">
                     <div class="flex justify-between items-center">
@@ -170,7 +168,6 @@
                 </div>
             `;
 
-            // CARDS DOS ELÉTRICOS
             window.vitrineProdutos.forEach((prod) => {
                 if (indicesFotos[prod.id] === undefined) indicesFotos[prod.id] = 0;
                 const fotos = (prod.fotos && prod.fotos.length > 0) ? prod.fotos : ["https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80"];
@@ -224,23 +221,23 @@
             }, 4000);
         };
     </script>
-  <!-- ========================================== -->
-<!-- BLOCO PADRÃO UNIFICADO: ADDSENSE E RODAPÉ  -->
-<!-- ========================================== -->
 
-<!-- Script do Google AdSense (Obrigatório em todas as páginas) -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8441485484978681" crossorigin="anonymous"></script>
+    <!-- ========================================== -->
+    <!-- BLOCO PADRÃO UNIFICADO: ADDSENSE E RODAPÉ  -->
+    <!-- ========================================== -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8441485484978681" crossorigin="anonymous"></script>
 
-<!-- Rodapé Institucional das Páginas Internas (Sem botão de resetar rota) -->
-<footer class="w-full max-w-md mx-auto mt-6 py-4 flex flex-col items-center gap-2 border-t border-slate-200">
-    <!-- Links Legais Exigidos pelo Google AdSense -->
-    <div class="flex justify-center gap-4 text-[10px] text-slate-400 font-bold">
-        <a href="termos.html" class="hover:text-blue-600 transition">Termos de Uso</a>
-        <span>•</span>
-        <a href="privacidade.html" class="hover:text-blue-600 transition">Política de Privacidade</a>
-    </div>
-
-    <span class="text-[9px] text-slate-400">© 2026 Rota Lucrativa (@custo.por.km)</span>
-</footer>
+    <footer class="w-full max-w-md mx-auto mt-6 py-4 flex flex-col items-center gap-2 border-t border-slate-200">
+        <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-slate-400 font-bold">
+            <a href="termos" class="hover:text-blue-600 transition">Termos de Uso</a>
+            <span>•</span>
+            <a href="privacidade" class="hover:text-blue-600 transition">Política de Privacidade</a>
+            <span>•</span>
+            <a href="sobre" class="hover:text-blue-600 transition">Sobre</a>
+            <span>•</span>
+            <a href="fale-conosco" class="hover:text-blue-600 transition">Fale Conosco</a>
+        </div>
+        <span class="text-[9px] text-slate-400">© 2026 Rota Lucrativa (@custo.por.km)</span>
+    </footer>
 </body>
 </html>
